@@ -1,0 +1,256 @@
+{
+  "hardware": {
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "processor": "arm",
+    "python": "3.12.14",
+    "networkx": "3.7",
+    "nytro": "4.4.0"
+  },
+  "cold_import_ms": {
+    "numpy": 27.02,
+    "rapidfuzz": 6.96,
+    "nytro": 12.52
+  },
+  "benchmarks": [
+    {
+      "name": "Worked httpx BC (V=144, E=330, k=None)",
+      "rounds": 10,
+      "stock_median_ms": 7.289,
+      "nytro_median_ms": 0.26,
+      "speedup": 28.011,
+      "ci95": [
+        25.473,
+        29.146
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 67.45,
+      "nytro_peak_heap_kb": 34.89,
+      "parity": {
+        "bit_diffs": 0,
+        "max_err": 0.0
+      }
+    },
+    {
+      "name": "Worked httpx E2E cluster+analyze",
+      "rounds": 6,
+      "stock_median_ms": 9.588,
+      "nytro_median_ms": 2.041,
+      "speedup": 4.699,
+      "ci95": [
+        4.539,
+        4.846
+      ],
+      "wins": 6,
+      "stock_peak_heap_kb": 262.84,
+      "nytro_peak_heap_kb": 236.84,
+      "parity": {
+        "exact_comms": true,
+        "exact_gods": true,
+        "exact_questions": true
+      }
+    },
+    {
+      "name": "Worked karpathy-repos BC (V=177, E=246, k=None)",
+      "rounds": 10,
+      "stock_median_ms": 7.138,
+      "nytro_median_ms": 0.251,
+      "speedup": 28.442,
+      "ci95": [
+        27.737,
+        29.393
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 78.29,
+      "nytro_peak_heap_kb": 36.71,
+      "parity": {
+        "bit_diffs": 0,
+        "max_err": 0.0
+      }
+    },
+    {
+      "name": "Worked karpathy-repos E2E cluster+analyze",
+      "rounds": 6,
+      "stock_median_ms": 9.389,
+      "nytro_median_ms": 1.911,
+      "speedup": 4.913,
+      "ci95": [
+        4.743,
+        5.017
+      ],
+      "wins": 6,
+      "stock_peak_heap_kb": 252.8,
+      "nytro_peak_heap_kb": 212.41,
+      "parity": {
+        "exact_comms": true,
+        "exact_gods": true,
+        "exact_questions": true
+      }
+    },
+    {
+      "name": "Worked rsl-siege-manager BC (V=1886, E=3876, k=100)",
+      "rounds": 10,
+      "stock_median_ms": 27.85,
+      "nytro_median_ms": 3.544,
+      "speedup": 7.857,
+      "ci95": [
+        7.681,
+        8.146
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 499.94,
+      "nytro_peak_heap_kb": 423.38,
+      "parity": {
+        "bit_diffs": 0,
+        "max_err": 0.0
+      }
+    },
+    {
+      "name": "Worked rsl-siege-manager E2E cluster+analyze",
+      "rounds": 6,
+      "stock_median_ms": 77.656,
+      "nytro_median_ms": 37.596,
+      "speedup": 2.066,
+      "ci95": [
+        1.937,
+        2.147
+      ],
+      "wins": 6,
+      "stock_peak_heap_kb": 4268.09,
+      "nytro_peak_heap_kb": 3381.21,
+      "parity": {
+        "exact_comms": true,
+        "exact_gods": true,
+        "exact_questions": true
+      }
+    },
+    {
+      "name": "ERPNext Louvain (V=22.6k, E=48k)",
+      "rounds": 8,
+      "stock_median_ms": 719.252,
+      "nytro_median_ms": 109.164,
+      "speedup": 6.589,
+      "ci95": [
+        6.565,
+        6.713
+      ],
+      "wins": 8,
+      "stock_peak_heap_kb": 24161.44,
+      "nytro_peak_heap_kb": 20135.35,
+      "parity": {
+        "exact_comms": true,
+        "num_comms": 422
+      }
+    },
+    {
+      "name": "ERPNext Brandes BC (V=22.6k, k=100)",
+      "rounds": 10,
+      "stock_median_ms": 263.787,
+      "nytro_median_ms": 109.216,
+      "speedup": 2.415,
+      "ci95": [
+        2.359,
+        2.442
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 7831.84,
+      "nytro_peak_heap_kb": 5882.66,
+      "parity": {
+        "bit_diffs": 0,
+        "max_err": 0.0
+      }
+    },
+    {
+      "name": "E2E deduplicate_entities (3k semantic nodes)",
+      "rounds": 6,
+      "stock_median_ms": 669.098,
+      "nytro_median_ms": 467.381,
+      "speedup": 1.432,
+      "ci95": [
+        1.387,
+        1.48
+      ],
+      "wins": 6,
+      "stock_peak_heap_kb": 11888.85,
+      "nytro_peak_heap_kb": 12396.39,
+      "parity": {
+        "exact_nodes": true,
+        "exact_edges": true,
+        "nodes_before": 3000,
+        "nodes_after": 3000
+      }
+    },
+    {
+      "name": "MinHash batch (20k labels, 128 perm)",
+      "rounds": 6,
+      "stock_median_ms": 1923.022,
+      "nytro_median_ms": 59.291,
+      "speedup": 32.434,
+      "ci95": [
+        31.399,
+        33.789
+      ],
+      "wins": 6,
+      "stock_peak_heap_kb": 22358.82,
+      "nytro_peak_heap_kb": 22708.15,
+      "parity": {
+        "bit_exact": true
+      }
+    },
+    {
+      "name": "detect.count_words (20 MB source file)",
+      "rounds": 10,
+      "stock_median_ms": 68.144,
+      "nytro_median_ms": 23.624,
+      "speedup": 2.885,
+      "ci95": [
+        2.826,
+        2.966
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 141679.57,
+      "nytro_peak_heap_kb": 19536.22,
+      "parity": {
+        "exact_words": true,
+        "words": 2720000
+      }
+    },
+    {
+      "name": "E2E cold detect(graphify/) (132K LOC, 255 files)",
+      "rounds": 6,
+      "stock_median_ms": 105.632,
+      "nytro_median_ms": 106.475,
+      "speedup": 0.992,
+      "ci95": [
+        0.924,
+        1.002
+      ],
+      "wins": 2,
+      "stock_peak_heap_kb": 1255.08,
+      "nytro_peak_heap_kb": 664.03,
+      "parity": {
+        "exact_total_words": true,
+        "exact_total_files": true,
+        "total_words": 864935,
+        "total_files": 255
+      }
+    },
+    {
+      "name": "Jaro/JW batch (20k pairs vs RapidFuzz C++)",
+      "rounds": 10,
+      "stock_median_ms": 5.457,
+      "nytro_median_ms": 2.971,
+      "speedup": 1.837,
+      "ci95": [
+        1.816,
+        1.906
+      ],
+      "wins": 10,
+      "stock_peak_heap_kb": 635.41,
+      "nytro_peak_heap_kb": 623.4,
+      "parity": {
+        "max_err": 0.0
+      }
+    }
+  ]
+}

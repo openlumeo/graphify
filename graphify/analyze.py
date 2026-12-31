@@ -540,6 +540,14 @@ def _betweenness_centrality(G: nx.Graph, k: int | None, seed: int) -> dict[str, 
         # by k-1). Defer to networkx, which handles it. suggest_questions never
         # passes k <= 1; this only guards direct callers of the helper.
         return nx.betweenness_centrality(G, k=k, seed=seed)
+
+    if _accumulate_by_node is _DEFAULT_ACCUMULATE_BY_NODE:
+        from graphify.nytro_backend import betweenness_centrality_nytro
+
+        nytro_scores = betweenness_centrality_nytro(G, k=k, seed=seed)
+        if nytro_scores is not None:
+            return nytro_scores
+
     import numpy as np
 
     nodes = list(G)
@@ -725,6 +733,9 @@ def _accumulate_by_node(neighbors: list[list[int]], sources: list[int], scores: 
             dist[v] = -1
             sigma[v] = delta[v] = 0.0
             preds[v] = []
+
+
+_DEFAULT_ACCUMULATE_BY_NODE = _accumulate_by_node
 
 
 def suggest_questions(

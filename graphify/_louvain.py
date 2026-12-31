@@ -86,6 +86,14 @@ def louvain_communities(
     if max_level is not None and max_level <= 0:
         raise ValueError("max_level argument must be a positive integer or None")
 
+    from graphify.nytro_backend import louvain_communities_nytro
+
+    nytro_out = louvain_communities_nytro(
+        G, resolution=resolution, threshold=threshold, max_level=max_level, seed=seed,
+    )
+    if nytro_out is not None:
+        return nytro_out
+
     nodes = list(G)
     if not any(G._adj.values()):  # nx.is_empty
         return [{u} for u in nodes]

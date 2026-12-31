@@ -964,6 +964,13 @@ def count_words(path: Path) -> int:
         # like the FIFO itself.
         if not stat.S_ISREG(os.stat(_os_path(path)).st_mode):
             return 0
+        from graphify.nytro_backend import count_words_bytes, is_enabled as _nytro_on
+
+        if _nytro_on():
+            with open(_os_path(path), "rb") as fb:
+                wc_n = count_words_bytes(fb.read())
+            if wc_n is not None:
+                return wc_n
         with open(_os_path(path), encoding="utf-8", errors="ignore") as f:
             return len(f.read().split())
     except Exception:

@@ -110,11 +110,16 @@ def _short_label_blocked(a: str, b: str, jw_score: float) -> bool:
     """
     if max(len(a), len(b)) >= 12:
         return False
-    from rapidfuzz.distance import DamerauLevenshtein
     # Allow only same-length single-char substitutions (true typos like "Extractor"/"Extractar").
     # Block length-differing pairs regardless of score.
-    if jw_score >= 97.0 and len(a) == len(b) and DamerauLevenshtein.distance(a, b) <= 1:
-        return False
+    if jw_score >= 97.0 and len(a) == len(b):
+        from graphify.nytro_backend import damerau_levenshtein_le1_nytro
+
+        le1 = damerau_levenshtein_le1_nytro(a, b)
+        if le1 is None:
+            le1 = DamerauLevenshtein.distance(a, b) <= 1
+        if le1:
+            return False
     return True
 
 
@@ -1414,17 +1419,103 @@ def deduplicate_entities(
             candidates_by_id[node_id] = node
             nl = _norm(node.get("label", node.get("id", "")))
             norm_cache[node_id] = nl
-            m = _make_minhash(nl)
-            minhashes[node_id] = m
-            try:
-                lsh.insert(node_id, m)
-            except ValueError:
-                pass  # duplicate key in LSH — already inserted
+
+        from graphify._minhash import _mh_coeffs
+        from graphify.nytro_backend import jaro_winkler_batch_nytro, minhash_batch_nytro
+
+        cand_ids = [node["id"] for node in candidates]
+        cand_norms = [norm_cache[cid] for cid in cand_ids]
+        a_c, b_c = _mh_coeffs(_NUM_PERM)
+        batch_hv = minhash_batch_nytro(cand_norms, a_c, b_c, shingle_k=3, strip_spaces=True)
+
+        if batch_hv is not None:
+            for ci, node_id in enumerate(cand_ids):
+                m = MinHash(num_perm=_NUM_PERM)
+                m.hashvalues = batch_hv[ci] if hasattr(batch_hv, "shape") else batch_hv[ci * _NUM_PERM : (ci + 1) * _NUM_PERM]
+                minhashes[node_id] = m
+                try:
+                    lsh.insert(node_id, m)
+                except ValueError:
+                    pass
+        else:
+            for node_id in cand_ids:
+                m = _make_minhash(norm_cache[node_id])
+                minhashes[node_id] = m
+                try:
+                    lsh.insert(node_id, m)
+                except ValueError:
+                    pass
+
+        # Score unmerged LSH neighbors in C11 without materializing a global O(N*B) pair dict
+        cand_idx_map = {cid: i for i, cid in enumerate(cand_ids)} if batch_hv is not None else {}
+        cand_packed: tuple[bytes, Any, Any] | None = None
+        if batch_hv is not None and all(s.isascii() for s in cand_norms):
+            import array as _arr
+
+            _enc = [s.encode("ascii") for s in cand_norms]
+            _buf = b"".join(_enc)
+            if _buf:
+                _starts = _arr.array("q")
+                _lens = _arr.array("q")
+                _off = 0
+                for _bs in _enc:
+                    _starts.append(_off)
+                    _lens.append(len(_bs))
+                    _off += len(_bs)
+                cand_packed = (_buf, _starts, _lens)
+
+        from graphify.nytro_backend import (
+            jaro_similarity_nytro,
+            jaro_winkler_similarity_nytro,
+            _load_nytro as _nytro_mods,
+        )
+
+        _jw_batch_kern = _nytro_mods()[1].get_jaro_winkler_batch_u8() if cand_packed is not None and _nytro_mods() is not None else None
 
         for node in candidates:
             node_id = node["id"]
             norm_label = norm_cache[node_id]
             neighbors = lsh.query(minhashes[node_id])
+
+            # Fast per-node batch score when a bucket has many unmerged candidates
+            per_node_scores: dict[str, float] | None = None
+            if _jw_batch_kern is not None and len(neighbors) >= 16:
+                import array as _arr
+
+                ia = cand_idx_map[node_id]
+                sf_a = node.get("source_file") or ""
+                la = len(norm_label)
+                nb_ids: list[str] = []
+                pa_a = _arr.array("q")
+                pb_a = _arr.array("q")
+                pw_b = bytearray()
+                for nb_id in neighbors:
+                    if nb_id == node_id or uf.find(node_id) == uf.find(nb_id):
+                        continue
+                    nb_node = candidates_by_id.get(nb_id)
+                    if nb_node is None:
+                        continue
+                    nb_ids.append(nb_id)
+                    pa_a.append(ia)
+                    pb_a.append(cand_idx_map[nb_id])
+                    sf_b = nb_node.get("source_file") or ""
+                    pw_b.append(0 if (sf_a != sf_b and max(la, len(norm_cache[nb_id])) >= 12) else 1)
+                if nb_ids:
+                    out_s = _arr.array("d", [0.0]) * len(nb_ids)
+                    _jw_batch_kern(
+                        memoryview(cand_packed[0]),
+                        memoryview(cand_packed[1]),
+                        memoryview(cand_packed[2]),
+                        memoryview(pa_a),
+                        memoryview(pb_a),
+                        memoryview(pw_b),
+                        memoryview(out_s),
+                    )
+                    per_node_scores = {
+                        nb_ids[k_i]: out_s[k_i] * 100.0
+                        for k_i in range(len(nb_ids))
+                        if out_s[k_i] >= 0.0
+                    }
 
             for neighbor_id in neighbors:
                 if neighbor_id == node_id:
@@ -1453,11 +1544,16 @@ def deduplicate_entities(
                 # near-duplicates keep Jaro-Winkler (low-risk, and a mid-string
                 # stopword insertion needs the prefix bonus to merge); short labels
                 # keep Jaro-Winkler too (gated by _short_label_blocked).
-                _xfile = (node.get("source_file") or "") != (neighbor.get("source_file") or "")
-                if _xfile and max(len(norm_label), len(neighbor_norm)) >= 12:
-                    score = Jaro.normalized_similarity(norm_label, neighbor_norm) * 100
+                if per_node_scores is not None and neighbor_id in per_node_scores:
+                    score = per_node_scores[neighbor_id]
                 else:
-                    score = JaroWinkler.normalized_similarity(norm_label, neighbor_norm) * 100
+                    _xfile = (node.get("source_file") or "") != (neighbor.get("source_file") or "")
+                    if _xfile and max(len(norm_label), len(neighbor_norm)) >= 12:
+                        s_n = jaro_similarity_nytro(norm_label, neighbor_norm)
+                        score = (s_n if s_n is not None else Jaro.normalized_similarity(norm_label, neighbor_norm)) * 100
+                    else:
+                        s_n = jaro_winkler_similarity_nytro(norm_label, neighbor_norm)
+                        score = (s_n if s_n is not None else JaroWinkler.normalized_similarity(norm_label, neighbor_norm)) * 100
 
                 if _is_variant_pair(norm_label, neighbor_norm):
                     continue

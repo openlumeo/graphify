@@ -889,7 +889,10 @@ def cached_word_count_and_hash(
     # Same tokens count_words() produces: text mode with errors="ignore" and
     # str.split() (which treats \n and \r alike, so newline translation is
     # irrelevant), just decoded from the bytes we already have in hand.
-    wc = len(raw.decode("utf-8", errors="ignore").split())
+    from graphify.nytro_backend import count_words_bytes
+
+    wc_nytro = count_words_bytes(raw)
+    wc = wc_nytro if wc_nytro is not None else len(raw.decode("utf-8", errors="ignore").split())
 
     if st is not None:
         resolved_root = _normalize_path(_resolve_cached(Path(_os_long_path(raw_root))))
