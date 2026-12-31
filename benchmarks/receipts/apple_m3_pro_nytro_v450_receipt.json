@@ -5,23 +5,23 @@
     "processor": "arm",
     "python": "3.12.14",
     "networkx": "3.7",
-    "nytro": "4.4.0"
+    "nytro": "4.5.0"
   },
   "cold_import_ms": {
-    "numpy": 27.02,
-    "rapidfuzz": 6.96,
-    "nytro": 12.52
+    "numpy": 40.05,
+    "rapidfuzz": 10.1,
+    "nytro": 17.58
   },
   "benchmarks": [
     {
       "name": "Worked httpx BC (V=144, E=330, k=None)",
       "rounds": 10,
-      "stock_median_ms": 7.289,
-      "nytro_median_ms": 0.26,
-      "speedup": 28.011,
+      "stock_median_ms": 9.745,
+      "nytro_median_ms": 0.435,
+      "speedup": 22.402,
       "ci95": [
-        25.473,
-        29.146
+        19.36,
+        26.063
       ],
       "wins": 10,
       "stock_peak_heap_kb": 67.45,
@@ -34,12 +34,12 @@
     {
       "name": "Worked httpx E2E cluster+analyze",
       "rounds": 6,
-      "stock_median_ms": 9.588,
-      "nytro_median_ms": 2.041,
-      "speedup": 4.699,
+      "stock_median_ms": 13.744,
+      "nytro_median_ms": 3.179,
+      "speedup": 4.323,
       "ci95": [
-        4.539,
-        4.846
+        4.204,
+        4.907
       ],
       "wins": 6,
       "stock_peak_heap_kb": 262.84,
@@ -53,12 +53,12 @@
     {
       "name": "Worked karpathy-repos BC (V=177, E=246, k=None)",
       "rounds": 10,
-      "stock_median_ms": 7.138,
-      "nytro_median_ms": 0.251,
-      "speedup": 28.442,
+      "stock_median_ms": 11.683,
+      "nytro_median_ms": 0.57,
+      "speedup": 20.507,
       "ci95": [
-        27.737,
-        29.393
+        15.081,
+        29.308
       ],
       "wins": 10,
       "stock_peak_heap_kb": 78.29,
@@ -71,12 +71,12 @@
     {
       "name": "Worked karpathy-repos E2E cluster+analyze",
       "rounds": 6,
-      "stock_median_ms": 9.389,
-      "nytro_median_ms": 1.911,
-      "speedup": 4.913,
+      "stock_median_ms": 13.373,
+      "nytro_median_ms": 3.101,
+      "speedup": 4.312,
       "ci95": [
-        4.743,
-        5.017
+        2.871,
+        4.704
       ],
       "wins": 6,
       "stock_peak_heap_kb": 252.8,
@@ -90,12 +90,12 @@
     {
       "name": "Worked rsl-siege-manager BC (V=1886, E=3876, k=100)",
       "rounds": 10,
-      "stock_median_ms": 27.85,
-      "nytro_median_ms": 3.544,
-      "speedup": 7.857,
+      "stock_median_ms": 36.996,
+      "nytro_median_ms": 4.635,
+      "speedup": 7.981,
       "ci95": [
-        7.681,
-        8.146
+        7.431,
+        8.464
       ],
       "wins": 10,
       "stock_peak_heap_kb": 499.94,
@@ -108,12 +108,12 @@
     {
       "name": "Worked rsl-siege-manager E2E cluster+analyze",
       "rounds": 6,
-      "stock_median_ms": 77.656,
-      "nytro_median_ms": 37.596,
-      "speedup": 2.066,
+      "stock_median_ms": 112.952,
+      "nytro_median_ms": 53.425,
+      "speedup": 2.114,
       "ci95": [
-        1.937,
-        2.147
+        1.917,
+        2.222
       ],
       "wins": 6,
       "stock_peak_heap_kb": 4268.09,
@@ -127,12 +127,12 @@
     {
       "name": "ERPNext Louvain (V=22.6k, E=48k)",
       "rounds": 8,
-      "stock_median_ms": 719.252,
-      "nytro_median_ms": 109.164,
-      "speedup": 6.589,
+      "stock_median_ms": 1117.953,
+      "nytro_median_ms": 162.769,
+      "speedup": 6.868,
       "ci95": [
-        6.565,
-        6.713
+        6.759,
+        7.062
       ],
       "wins": 8,
       "stock_peak_heap_kb": 24161.44,
@@ -145,12 +145,12 @@
     {
       "name": "ERPNext Brandes BC (V=22.6k, k=100)",
       "rounds": 10,
-      "stock_median_ms": 263.787,
-      "nytro_median_ms": 109.216,
-      "speedup": 2.415,
+      "stock_median_ms": 367.977,
+      "nytro_median_ms": 148.646,
+      "speedup": 2.476,
       "ci95": [
-        2.359,
-        2.442
+        2.438,
+        2.567
       ],
       "wins": 10,
       "stock_peak_heap_kb": 7831.84,
@@ -163,12 +163,12 @@
     {
       "name": "E2E deduplicate_entities (3k semantic nodes)",
       "rounds": 6,
-      "stock_median_ms": 669.098,
-      "nytro_median_ms": 467.381,
-      "speedup": 1.432,
+      "stock_median_ms": 900.518,
+      "nytro_median_ms": 610.533,
+      "speedup": 1.475,
       "ci95": [
-        1.387,
-        1.48
+        1.439,
+        1.488
       ],
       "wins": 6,
       "stock_peak_heap_kb": 11888.85,
@@ -183,12 +183,12 @@
     {
       "name": "MinHash batch (20k labels, 128 perm)",
       "rounds": 6,
-      "stock_median_ms": 1923.022,
-      "nytro_median_ms": 59.291,
-      "speedup": 32.434,
+      "stock_median_ms": 2548.792,
+      "nytro_median_ms": 70.598,
+      "speedup": 36.103,
       "ci95": [
-        31.399,
-        33.789
+        35.399,
+        37.02
       ],
       "wins": 6,
       "stock_peak_heap_kb": 22358.82,
@@ -200,12 +200,12 @@
     {
       "name": "detect.count_words (20 MB source file)",
       "rounds": 10,
-      "stock_median_ms": 68.144,
-      "nytro_median_ms": 23.624,
-      "speedup": 2.885,
+      "stock_median_ms": 93.061,
+      "nytro_median_ms": 33.459,
+      "speedup": 2.781,
       "ci95": [
-        2.826,
-        2.966
+        2.717,
+        3.034
       ],
       "wins": 10,
       "stock_peak_heap_kb": 141679.57,
@@ -218,16 +218,16 @@
     {
       "name": "E2E cold detect(graphify/) (132K LOC, 255 files)",
       "rounds": 6,
-      "stock_median_ms": 105.632,
-      "nytro_median_ms": 106.475,
-      "speedup": 0.992,
+      "stock_median_ms": 155.737,
+      "nytro_median_ms": 157.737,
+      "speedup": 0.987,
       "ci95": [
-        0.924,
-        1.002
+        0.9,
+        0.989
       ],
-      "wins": 2,
-      "stock_peak_heap_kb": 1255.08,
-      "nytro_peak_heap_kb": 664.03,
+      "wins": 0,
+      "stock_peak_heap_kb": 662.2,
+      "nytro_peak_heap_kb": 660.85,
       "parity": {
         "exact_total_words": true,
         "exact_total_files": true,
@@ -238,12 +238,12 @@
     {
       "name": "Jaro/JW batch (20k pairs vs RapidFuzz C++)",
       "rounds": 10,
-      "stock_median_ms": 5.457,
-      "nytro_median_ms": 2.971,
-      "speedup": 1.837,
+      "stock_median_ms": 7.331,
+      "nytro_median_ms": 3.87,
+      "speedup": 1.894,
       "ci95": [
-        1.816,
-        1.906
+        1.848,
+        1.903
       ],
       "wins": 10,
       "stock_peak_heap_kb": 635.41,
